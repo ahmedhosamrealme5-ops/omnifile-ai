@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libreoffice-writer libreoffice-calc libreoffice-impress \
     tesseract-ocr tesseract-ocr-eng tesseract-ocr-ara \
     pandoc chromium \
-    fonts-liberation fonts-noto-core fonts-amiri \
+    fonts-liberation fonts-noto-core fonts-hosny-amiri \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
