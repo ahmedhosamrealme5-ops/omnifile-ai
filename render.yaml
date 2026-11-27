@@ -1,0 +1,11 @@
+# Render blueprint: one free web service. New -> Blueprint -> pick the repo.
+services:
+  - type: web
+    name: omnifile-ai
+    runtime: docker
+    plan: free
+    envVars:
+      - key: OMNIFILE_MAX_UPLOAD_MB
+        value: "15"
+      # - key: OMNIFILE_AI_API_KEY   # optional: enables LLM translation
+      #   sync: false
