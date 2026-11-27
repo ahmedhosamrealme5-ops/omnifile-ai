@@ -6,6 +6,7 @@ from pathlib import Path
 import fitz
 
 from ..config import TESSERACT_BIN, TESSDATA_PREFIX
+from .convert import HEAVY_LOCK
 import os
 
 ENV = {**os.environ, "TESSDATA_PREFIX": TESSDATA_PREFIX}
@@ -17,7 +18,8 @@ class OcrError(RuntimeError):
 
 def _tess(img: Path, lang: str, extra=()):
     cmd = [TESSERACT_BIN, str(img), "stdout", "-l", lang, *extra]
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=180, env=ENV)
+    with HEAVY_LOCK:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=180, env=ENV)
     if p.returncode != 0:
         raise OcrError(p.stderr[:300])
     return p.stdout

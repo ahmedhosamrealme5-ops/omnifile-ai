@@ -4,8 +4,13 @@ import csv
 import html as html_mod
 import subprocess
 import tempfile
+import threading
 import zipfile
 from pathlib import Path
+
+# Serialize memory-heavy engines (LibreOffice, Chromium) so concurrent jobs
+# cannot exhaust RAM on small hosts (e.g. 0.5 GB free tiers).
+HEAVY_LOCK = threading.Lock()
 
 import fitz  # PyMuPDF
 from PIL import Image
@@ -30,8 +35,9 @@ def _run(cmd, timeout=180):
 
 
 def _libreoffice(src: Path, target: str, out_dir: Path) -> Path:
-    _run([LIBREOFFICE_BIN, "--headless", "--convert-to", target,
-          "--outdir", str(out_dir), str(src)], timeout=300)
+    with HEAVY_LOCK:
+        _run([LIBREOFFICE_BIN, "--headless", "--convert-to", target,
+              "--outdir", str(out_dir), str(src)], timeout=300)
     out = out_dir / (src.stem + "." + target)
     if not out.exists() or out.stat().st_size == 0:
         raise ConversionError("LibreOffice produced no output.")
@@ -39,9 +45,10 @@ def _libreoffice(src: Path, target: str, out_dir: Path) -> Path:
 
 
 def _chrome_pdf(html_path: Path, out: Path):
-    _run([CHROME_BIN, "--headless=new", "--disable-gpu", "--no-sandbox",
-          "--no-pdf-header-footer", f"--print-to-pdf={out}",
-          html_path.resolve().as_uri()], timeout=120)
+    with HEAVY_LOCK:
+        _run([CHROME_BIN, "--headless=new", "--disable-gpu", "--no-sandbox",
+              "--disable-dev-shm-usage", "--no-pdf-header-footer",
+              f"--print-to-pdf={out}", html_path.resolve().as_uri()], timeout=120)
     if not out.exists() or out.stat().st_size == 0:
         raise ConversionError("PDF rendering produced no output.")
 

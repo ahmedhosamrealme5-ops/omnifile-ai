@@ -65,22 +65,25 @@ Tests: `cd backend && python3 -m pytest tests/ -q`
 ## Deploy (free tiers) - researched November 2026
 
 A ready multi-stage Dockerfile (frontend build + Python runtime with LibreOffice,
-Tesseract eng+ara, pandoc, Chromium, Arabic fonts) and a render.yaml blueprint are included.
+Tesseract eng+ara, pandoc, Chromium, Arabic fonts) is included. Heavy engines are
+serialized behind a lock so the app fits small free-tier RAM.
 
-Render free web service (recommended):
-- 0.1 CPU / 512 MB RAM, 750 free instance-hours/month, no payment method required
-  (they suspend instead of billing if you exceed included usage).
-- Sleeps after 15 min idle (first request takes ~1 min to wake), filesystem is ephemeral
-  (fine: the app auto-deletes files after 24 h anyway).
-- Steps: create a Render account (GitHub or email), put this code in a GitHub repo,
-  in Render: New -> Blueprint -> select the repo (render.yaml is detected) -> Deploy.
-- 512 MB is tight for LibreOffice/Chromium; keep OMNIFILE_MAX_UPLOAD_MB=15 on the free tier.
+Railway Free (recommended - genuinely card-free, per railway.com docs):
+- $0 plan, no credit card required, $1 of usage included monthly; new accounts get a
+  30-day trial with a one-time $5 grant and higher limits.
+- Services sleep after 5-10 idle minutes and wake on the next request; a sleeping
+  service costs nothing. Light personal use fits the included usage.
+- Cap: 0.5 GB RAM per service - the reason uploads default to 8 MB here and heavy
+  conversions run one at a time. Very large files may still fail on this tier.
+- Steps: railway.com -> Login with GitHub -> New Project -> Deploy from GitHub repo ->
+  pick omnifile-ai. Railway auto-detects the Dockerfile, builds it, then
+  Settings -> Networking -> Generate Domain gives the public URL. No variables needed.
 
-Railway free plan: $1 of usage/month, no credit card, 0.5 GB RAM cap, sleeps when idle -
-too tight to recommend for LibreOffice conversions.
-
-Fly.io: without a card you only get a $1 credit that expires in 7 days; the usable free
-tier ($5/month) requires adding a credit card - skipped to stay payment-free.
+Not viable without payment (verified November 2026):
+- Render now asks new accounts for card verification before deploying.
+- Hugging Face Spaces requires a paid PRO plan for Docker SDK (only static HTML is free).
+- Koyeb requires a credit card at signup (pre-authorization charge).
+- Fly.io gives only a 7-day $1 credit without a card.
 
 Docker run anywhere: `docker build -t omnifile . && docker run -p 8899:8899 omnifile`
 

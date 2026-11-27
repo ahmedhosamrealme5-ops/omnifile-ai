@@ -25,7 +25,7 @@ RUN chmod +x run.sh
 
 ENV CHROME_BIN=/usr/bin/chromium \
     TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata \
-    OMNIFILE_MAX_UPLOAD_MB=15 \
+    OMNIFILE_MAX_UPLOAD_MB=8 \
     PYTHONUNBUFFERED=1
 EXPOSE 8899
 CMD ["./run.sh"]
